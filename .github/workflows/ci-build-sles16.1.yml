@@ -12,6 +12,17 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# A new push to a PR makes the build of the previous commits useless: cancel
+# it. The PR number is only known from the artifact, so PR builds are grouped
+# by PR head repository and branch. Other runs get a group of their own so
+# that they are never cancelled.
+concurrency:
+  group: >-
+    sles16.1-build-${{ github.event_name == 'workflow_run'
+    && format('{0}-{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch)
+    || github.run_id }}
+  cancel-in-progress: true
+
 defaults:
   run:
     shell: bash
